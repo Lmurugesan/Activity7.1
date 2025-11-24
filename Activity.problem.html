@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Scatterplots – Brushing + Linking</title>
+
+    <style>
+        body {
+            font-family: sans-serif;
+        }
+
+        svg {
+            width: 40vw;
+            height: 40vw;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        #selected-list {
+            margin: 20px auto;
+            width: 80%;
+            list-style-type: none;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        #selected-list li {
+            padding: 6px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        #selected-list li:last-child {
+            border-bottom: none;
+        }
+
+        .selected {
+            stroke: black;
+            stroke-width: 2px;
+        }
+    </style>
+
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="js/scatterplot.problem.js"></script>
+
+
+
+</head>
+
+<body>
+
+<div class="dashboard">
+    <svg id="figure1" viewBox="0 0 1000 1000"></svg>
+    <svg id="figure2" viewBox="0 0 1000 1000"></svg>
+</div>
+
+<ul id="selected-list"></ul>
+
+<script>
+d3.csv("data/car_sample_data.csv").then(data => {
+
+    // Convert numeric values
+    data.forEach(d => {
+        d.Price = +d.Price;
+        d.MPG = +d.MPG;
+        d.Weight = +d.Weight;
+        d.EngineSizeCI = +d.EngineSizeCI;
+    });
+
+    // FIRST SCATTERPLOT -------------------------
+    scatter_plot(
+        data,
+        "#figure1",
+        "MPG vs Price",
+        "Price",
+        "MPG",
+        "Weight",
+        [],
+        "Country",
+        150
+    );
+
+    // SECOND SCATTERPLOT -------------------------
+    scatter_plot(
+        data,
+        "#figure2",
+        "MPG vs Engine Size",
+        "EngineSizeCI",
+        "MPG",
+        "Weight",
+        [],
+        "Country",
+        150
+    );
+
+    // LIST UPDATE --------------------------------
+    document.addEventListener("mousemove", () => {
+        const selected = Array.from(document.querySelectorAll(".selected"));
+        const list = d3.select("#selected-list");
+
+        list.selectAll("li").remove();
+
+        if (selected.length > 0) {
+            const ids = [
+                ...new Set(selected.map(d => +d.id.split(" ")[0].replace("id_", "")))
+            ];
+
+            list.selectAll("li")
+                .data(ids)
+                .enter()
+                .append("li")
+                .text(i => {
+                    const car = data[i];
+                    return `${car.Model} — MPG: ${car.MPG}, Price: $${car.Price}, EngineSize: ${car.EngineSizeCI}, Country: ${car.Country}`;
+                });
+        }
+    });
+});
+</script>
+
+</body>
+</html>
